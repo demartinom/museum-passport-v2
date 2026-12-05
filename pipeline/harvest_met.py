@@ -66,12 +66,10 @@ def find_last_run_date(last_run_path: Path) -> str:
 
 def find_refetch_ids(last_run_date: str, all_ids: list[int]) -> set[int]:
     # Find IDs that have changed since last run
-    resp = requests.get(
+    resp = get_with_retry(
         "https://collectionapi.metmuseum.org/public/collection/v1/objects",
         params={"metadataDate": last_run_date},
-        timeout=10,
     )
-    resp.raise_for_status()
     changed_data = resp.json()
 
     # Create empty set if not changed IDs
