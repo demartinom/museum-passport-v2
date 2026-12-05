@@ -9,6 +9,26 @@ LAST_RUN_PATH = MET_DIR / "last_run.txt"
 NOT_FOUND_PATH = MET_DIR / "not_found.txt"
 
 
+def get_with_retry(url: str, params: dict | None = None) -> requests.Response:
+    for attempt in range(3):
+        try:
+            resp = requests.get(url, timeout=10, params=params)
+
+            if resp.status_code == 404:
+                return resp
+
+            resp.raise_for_status()
+            return resp
+
+        except requests.RequestException as err:
+            print(f"failed {url}: {err}")
+            if attempt == 2:
+                raise
+            time.sleep(5 * 2**attempt)
+
+    raise RuntimeError(f"get_with_retry made no attempts for {url}")
+
+
 def search_ids() -> list[int]:
     # Stores IDs from API calls
     all_ids = []
@@ -18,7 +38,7 @@ def search_ids() -> list[int]:
 
     # Loops over Met API, increasing offset each loop
     while True:
-        resp = requests.get(
+        resp = get_with_retry(
             "https://collectionapi.metmuseum.org/public/collection/v1.1/search",
             params={
                 "q": "porcelain",
@@ -26,9 +46,7 @@ def search_ids() -> list[int]:
                 "limit": 100,
                 "offset": offset,
             },
-            timeout=10,
         )
-        resp.raise_for_status()
         data = resp.json()
         all_ids.extend(data["objectIDs"])
         offset += 100
