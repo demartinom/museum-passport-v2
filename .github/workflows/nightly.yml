@@ -1,39 +1,41 @@
 name: Nightly pipeline
 
 on:
-    workflow_dispatch:
+  workflow_dispatch:
+  schedule:
+    - cron: "10 5 * * *"
 jobs:
-    pipeline:
-        runs-on: ubuntu-latest
-        steps:
-            - name: checkout main repo
-              uses: actions/checkout@v4
-            - name: checkout data repo
-              uses: actions/checkout@v4
-              with:
-                  repository: demartinom/museum-passport-data
-                  path: data
-                  token: ${{secrets.DATA_REPO_TOKEN}}
-            - name: install uv
-              uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
-              with:
-                  version: "0.13.12"
-            - name: run pipeline
-              run: |
-                  cd pipeline
-                  uv run pipeline.py
-              env:
-                  DATABASE_URL: ${{secrets.DATABASE_URL}}
-            - name: commit new files
-              if: ${{!cancelled()}}
-              run: |
-                  cd data
-                  git config user.name "github-actions[bot]"
-                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git add .
-                  if ! git diff --staged --quiet; then
-                    git commit -m "Add new files to data $(date +"%Y-%m-%d")"
-                    git push
-                  else
-                    echo "No changes to commit"
-                  fi
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout main repo
+        uses: actions/checkout@v4
+      - name: checkout data repo
+        uses: actions/checkout@v4
+        with:
+          repository: demartinom/museum-passport-data
+          path: data
+          token: ${{secrets.DATA_REPO_TOKEN}}
+      - name: install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.13.12"
+      - name: run pipeline
+        run: |
+          cd pipeline
+          uv run pipeline.py
+        env:
+          DATABASE_URL: ${{secrets.DATABASE_URL}}
+      - name: commit new files
+        if: ${{!cancelled()}}
+        run: |
+          cd data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          if ! git diff --staged --quiet; then
+            git commit -m "Add new files to data $(date +"%Y-%m-%d")"
+            git push
+          else
+            echo "No changes to commit"
+          fi
