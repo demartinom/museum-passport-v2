@@ -26,6 +26,7 @@ jobs:
           uv run pipeline.py
         env:
           DATABASE_URL: ${{secrets.DATABASE_URL}}
+          PYTHONUNBUFFERED: "1"
       - name: commit new files
         if: ${{!cancelled()}}
         run: |
