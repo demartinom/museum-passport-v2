@@ -7,6 +7,8 @@ from datetime import date
 MET_DIR = Path(__file__).parent.parent / "data" / "raw" / "met"
 LAST_RUN_PATH = MET_DIR / "last_run.txt"
 NOT_FOUND_PATH = MET_DIR / "not_found.txt"
+SEARCH_QUERY = "porcelain"
+DEPARTMENT_ID = 6
 
 
 def get_with_retry(url: str, params: dict | None = None) -> requests.Response:
@@ -41,8 +43,8 @@ def search_ids() -> list[int]:
         resp = get_with_retry(
             "https://collectionapi.metmuseum.org/public/collection/v1.1/search",
             params={
-                "q": "porcelain",
-                "departmentId": 6,
+                "q": SEARCH_QUERY,
+                "departmentId": DEPARTMENT_ID,
                 "limit": 100,
                 "offset": offset,
             },
