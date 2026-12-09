@@ -52,7 +52,7 @@ def search_ids() -> list[int]:
             },
         )
         data = resp.json()
-        all_ids.extend(data["objectIDs"])
+        all_ids.extend(data["objectIDs"] or [])
         offset += 100
         time.sleep(0.5)
         if len(all_ids) >= data["total"]:
