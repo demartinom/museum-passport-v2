@@ -1,5 +1,9 @@
 name: Nightly pipeline
 
+concurrency:
+  group: "Nightly Pipeline"
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
   schedule:
@@ -7,6 +11,7 @@ on:
 jobs:
   pipeline:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: checkout main repo
         uses: actions/checkout@v4
@@ -15,7 +20,7 @@ jobs:
         with:
           repository: demartinom/museum-passport-data
           path: data
-          token: ${{secrets.DATA_REPO_TOKEN}}
+          token: ${{secrets.DATA_REPO_TOKEN}} # Expires Nov 27 2027
       - name: install uv
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
