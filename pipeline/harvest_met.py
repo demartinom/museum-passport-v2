@@ -11,6 +11,7 @@ SEARCH_QUERY = "porcelain"
 DEPARTMENT_ID = 6
 
 
+# Main function for making id API call
 def get_with_retry(url: str, params: dict | None = None) -> requests.Response:
     for attempt in range(3):
         try:
@@ -31,6 +32,7 @@ def get_with_retry(url: str, params: dict | None = None) -> requests.Response:
     raise RuntimeError(f"get_with_retry made no attempts for {url}")
 
 
+# Returns ID results from Met API call to then be individually called
 def search_ids() -> list[int]:
     # Stores IDs from API calls
     all_ids = []
@@ -58,6 +60,7 @@ def search_ids() -> list[int]:
     return all_ids
 
 
+# Finds when script was last run to see what metadata has changed since then
 def find_last_run_date(last_run_path: Path) -> str:
     # if last_run.txt doesn't exist, set last run to today
     last_run = str(date.today())
@@ -66,6 +69,7 @@ def find_last_run_date(last_run_path: Path) -> str:
     return last_run
 
 
+# Refetches items that have changed since last run
 def find_refetch_ids(last_run_date: str, all_ids: list[int]) -> set[int]:
     # Find IDs that have changed since last run
     resp = get_with_retry(
@@ -83,6 +87,7 @@ def find_refetch_ids(last_run_date: str, all_ids: list[int]) -> set[int]:
     return to_refetch
 
 
+# Reads list of items not found in past to skip over
 def read_not_found(not_found_path: Path) -> set[str]:
     # Reads list of IDs that returned 404
     not_found = set()
@@ -91,6 +96,7 @@ def read_not_found(not_found_path: Path) -> set[str]:
     return not_found
 
 
+# Individual api call for specific object ID
 def download_object(object_id: int, path: Path, not_found_path: Path) -> bool:
     # attemps API call 3 times before moving on to next ID
     for attempt in range(3):
