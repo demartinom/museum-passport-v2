@@ -28,7 +28,7 @@ export default async function Home(props: Props) {
   }
 
   const sql =
-    "SELECT id, title, date_display, period, museum_full_name FROM objects WHERE date_begin <= $1 AND date_end >= $2 ORDER BY date_begin, id LIMIT 20";
+    "SELECT id, title, date_display, period, museum_full_name FROM objects WHERE date_begin <= $1 AND date_end >= $2 ORDER BY date_end - date_begin, id LIMIT 20";
 
   const result = await dbPool.query<Artwork>(sql, [end, start]);
 
