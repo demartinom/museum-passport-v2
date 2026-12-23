@@ -3,6 +3,8 @@ import time
 from pathlib import Path
 
 SEARCH_QUERY = "porcelain"
+MET_DIR = Path(__file__).parent.parent / "data" / "raw" / "met"
+NOT_FOUND_PATH = MET_DIR / "not_found.txt"
 
 
 # Main function for making id API call
