@@ -79,3 +79,22 @@ def download_object(object_id: int, path: Path, not_found_path: Path) -> bool:
             print(f"failed {object_id}: {err}")
             time.sleep(2**attempt)
     return False
+
+
+def main():
+    item_count = 0
+    MET_DIR.mkdir(parents=True, exist_ok=True)
+
+    all_ids = search_ids()
+    for object_id in all_ids:
+        path = MET_DIR / f"{object_id}.json"
+        if download_object(object_id, path, NOT_FOUND_PATH):
+            item_count += 1
+            print(f"Downloaded {item_count} records", end="\r", flush=True)
+        time.sleep(0.5)
+
+    print(f"Search found {len(all_ids)}, downloaded {item_count} Met records")
+
+
+if __name__ == "__main__":
+    main()
