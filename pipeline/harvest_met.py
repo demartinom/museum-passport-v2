@@ -1,5 +1,6 @@
 import requests
 import time
+from pathlib import Path
 
 SEARCH_QUERY = "porcelain"
 
@@ -21,7 +22,7 @@ def get_with_retry(url: str, params: dict | None = None) -> requests.Response:
             if attempt == 2:
                 raise
             time.sleep(5 * 2**attempt)
-
+    # Satisfy returning requestion.Response
     raise RuntimeError(f"get_with_retry made no attempts for {url}")
 
 
@@ -50,3 +51,29 @@ def search_ids() -> list[int]:
         if len(all_ids) >= data["total"]:
             break
     return all_ids
+
+
+# Individual api call for specific object ID
+def download_object(object_id: int, path: Path, not_found_path: Path) -> bool:
+    # attemps API call 3 times before moving on to next ID
+    for attempt in range(3):
+        try:
+            resp = requests.get(
+                f"https://collectionapi.metmuseum.org/public/collection/v1/objects/{object_id}",
+                timeout=10,
+            )
+            # If item is not found, logged in notfound.txt
+            if resp.status_code == 404:
+                with open(not_found_path, "a") as f:
+                    f.write(f"{object_id}\n")
+                return False
+            resp.raise_for_status()
+
+            raw = resp.text
+            path.write_text(raw)
+            return True
+
+        except requests.RequestException as err:
+            print(f"failed {object_id}: {err}")
+            time.sleep(2**attempt)
+    return False
